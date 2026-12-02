@@ -15,7 +15,7 @@ with an explicit reason.
 |---|---|
 | [`Project_Report/`](Project_Report/) | the final project report [`project_report.pdf`](Project_Report/project_report.pdf) (23 pages) and the presentation [`seeing_through_the_shake.pptx`](Project_Report/seeing_through_the_shake.pptx) |
 | [`Code/`](Code/) | the complete codebase: the `textdeblur` library, experiment scripts, a notebook demo on real data, results (tables, figures, logs), the Streamlit demo, tests and documentation. Start with [`Code/README.md`](Code/README.md). |
-| [`Model_Chat_History/`](Model_Chat_History/) | model chat history used for the project (empty for now) |
+| [`Model_Chat_History/`](Model_Chat_History/) | model chat history used for the project\ |
 
 ## Quick start
 
