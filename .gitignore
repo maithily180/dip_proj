@@ -34,3 +34,7 @@ Code/docs/presentation/*
 !Code/docs/presentation/*.pptx
 !Code/docs/presentation/*.pdf
 Code/docs/presentation/~$*
+
+# not published
+Code/docs/
+Project_Report/presentation_script.pdf

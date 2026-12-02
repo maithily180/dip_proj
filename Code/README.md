@@ -69,7 +69,6 @@ one-straight-line model.
 | `experiments/` | one script per experiment, `run_all.py` regenerates everything |
 | `results/` | CSV tables, figures and logs produced by the experiments |
 | `demo/` | Streamlit app (blurred \| estimated PSF + confidence \| restored) and sample images |
-| `docs/` | execution plan, design decisions, report and slides |
 | `tests/` | unit and integration tests (`pytest`) |
 | `subsidiary/` | side material: the phase-0 feasibility study (`phase0_sanity_check/`), the project proposal (`PROJ_PROP/`), the master plan and the handover notes |
 
@@ -149,9 +148,5 @@ images. Random seeds are derived from the trial description, so reruns are ident
 ## Documentation
 
 * [`subsidiary/HANDOVER.md`](subsidiary/HANDOVER.md) — detailed record of all implementation work, decisions and next steps
-* [`docs/EXECUTION_PLAN.md`](docs/EXECUTION_PLAN.md) — requirements traced from the proposal, milestones
-* [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md) — what was tried, what was kept, and why
 * [`../Project_Report/project_report.pdf`](../Project_Report/project_report.pdf) — final project report (23 pages)
 * [`notebooks/project_demo.ipynb`](notebooks/project_demo.ipynb) — notebook demo on real data
-* [`docs/report/report.pdf`](docs/report/report.pdf) — shorter course report
-* [`docs/slides/slides.pdf`](docs/slides/slides.pdf) — presentation
