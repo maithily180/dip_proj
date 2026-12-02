@@ -13,7 +13,7 @@ with an explicit reason.
 
 | Folder | Contents |
 |---|---|
-| [`Project_Report/`](Project_Report/) | the final project report: [`project_report.pdf`](Project_Report/project_report.pdf) (23 pages) with its LaTeX source, figures and bibliography |
+| [`Project_Report/`](Project_Report/) | the final project report: [`project_report.pdf`](Project_Report/project_report.pdf) (23 pages) and the figures it uses |
 | [`Code/`](Code/) | the complete codebase: the `textdeblur` library, experiment scripts, a notebook demo on real data, results (tables, figures, logs), the Streamlit demo, tests and documentation. Start with [`Code/README.md`](Code/README.md). |
 | [`Model_Chat_History/`](Model_Chat_History/) | model chat history used for the project (empty for now) |
 

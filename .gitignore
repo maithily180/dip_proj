@@ -21,3 +21,7 @@ Code/docs/**/build*.txt
 *.bbl
 # keep the experiment console logs (they are results)
 !Code/results/logs/*.log
+
+# LaTeX sources are kept locally; the submission ships the PDFs
+*.tex
+*.bib
