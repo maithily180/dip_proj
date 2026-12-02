@@ -23,7 +23,7 @@ continue without asking. Shorter entry points:
 | O3 text-aware pre-processing on the same sweep | experiments 00 and 03 | done (main finding is negative, see §5) |
 | O4 confidence gate: harm avoided vs. good withheld | experiment 04 | done |
 | O5 real plates, OCR before/after vs. baseline | experiment 05 | done |
-| D1 implementation | `textdeblur/`, `demo/` | done, 66 tests pass |
+| D1 implementation | `textdeblur/`, `demo/` | done, 67 tests pass |
 | D2 quantitative report | `docs/report/` | done |
 | D3 qualitative gallery incl. gate refusals | experiment 07, `results/figures/07_*` | done |
 | D4 reproducible evaluation script | `experiments/run_all.py` | done |
@@ -109,7 +109,8 @@ e1e75cd  Use the Radon-variance angle with a +-3 degree joint refinement as the 
 | `05_real_plates.py` | O5: LPBlur + CCPD-Blur test sets, 7 systems, OCR, PSNR/SSIM | `05_*` |
 | `06_kohler.py` | Köhler benchmark: reference kernels, line fits, benchmark PSNR (`--plot-only` redraws) | `06_*` |
 | `07_gallery.py` | worked example and rule-selected real-plate galleries | `07_*` |
-| `run_all.py` | runs 00–07 in order, writes logs to `results/logs`, scrubs local paths | – |
+| `08_prefilter_real_dev.py` | follow-up: mild high-pass / DoG pre-filters on the real-plate dev sets (§10) | `08_prefilter_dev_real.csv` |
+| `run_all.py` | runs 00–08 in order, writes logs to `results/logs`, scrubs local paths | – |
 
 ### 3.3 Other pieces
 
@@ -117,7 +118,7 @@ e1e75cd  Use the Radon-variance angle with a +-3 degree joint refinement as the 
   the frequency-domain evidence (log-spectrum, Radon–cepstrum map, profile). `demo/samples/`
   holds 7 CCPD-derived and rendered samples (CCPD is MIT-licensed; LPBlur images are not shipped).
   Run with `streamlit run demo/app.py`.
-* `tests/`: 66 tests (`pytest`), including a smoke test of every demo mode.
+* `tests/`: 67 tests (`pytest`), including a smoke test of every demo mode.
 * `scripts/`: `fetch_ccpd_subset.py` (streams the 13 GB CCPD archive, keeps only what is needed),
   `prepare_kohler.py`, `make_demo_samples.py`, `scrub_paths.py`.
 * `docs/report/`: LaTeX sources split by section (`report.tex` includes the rest) and the compiled
@@ -142,6 +143,7 @@ left there.
 **Splits.** Dev and test never overlap. Synthetic sources: Kodak 8 dev / 16 test, rendered text
 8 / 16, sharp CCPD plates 8 / 24. Real data: 150 dev images each from LPBlur and CCPD-Blur; the
 test sets (400 each) are drawn from the remainder. Every design choice was made on dev data.
+The CCPD-Blur dev and test images are frozen as file-name lists in `experiments/splits/` (§10).
 
 ---
 
@@ -227,7 +229,7 @@ plates rises from +1.5 to +3.0 dB.
 | text-aware, Wiener | 0.497 | 9.3% | 0.215 |
 
 LPBlur PSNR/SSIM: blurred 21.62 / 0.642, text-aware + gate 21.95 / 0.682 (best). The OCR reader
-itself reads 99.8% of characters on sharp CCPD plates.
+itself reads 99.8–100% of characters on sharp CCPD plates (two samples of 200, §10).
 
 **Köhler (experiment 06), 24 images with ground truth:** blurred 24.39 dB, recorded kernel 29.24 dB,
 best straight-line fit 23.42 dB, estimate 20.42 dB, estimate + gate 24.08 dB. Real hand shake is
@@ -255,7 +257,7 @@ curved, so no straight line helps here.
 python -m venv .venv
 . .venv/Scripts/activate              # Windows Git Bash; source .venv/bin/activate on Linux/macOS
 pip install -e ".[ocr,demo,dev]"
-pytest                                # 66 tests, about 1-2 minutes
+pytest                                # 67 tests, about 1-2 minutes
 streamlit run demo/app.py             # demo
 python experiments/run_all.py         # everything, about 3 hours
 python experiments/run_all.py 05 07   # selected experiments
@@ -291,9 +293,50 @@ For the submission:
 
 Optional extensions, in order of expected value:
 
-1. Test the mild Gaussian high-pass / DoG pre-filter on the real-plate dev sets (it helped synthetic
-   data by +2.5 points and was not adopted only because it had not been checked on real plates).
+1. ~~Test the mild Gaussian high-pass / DoG pre-filter on the real-plate dev sets~~ done, not
+   adopted (§10).
 2. A gate test of the line hypothesis itself, e.g. comparing the observed cepstral pattern with the
    one predicted by the fitted line kernel, to catch curved shake (Köhler) and defocus.
 3. A two-segment or curved kernel model using the same spectral evidence.
 4. Retry the Köhler scene 2/3 ground-truth downloads to report PSNR on all 48 images.
+---
+
+## 10. Follow-up work (16 November – 2 December 2026)
+
+**CCPD-Blur split made machine-independent.** `ccpd_items` used to hash the *absolute path* of
+each image, so another checkout drew different dev and test images (on a second machine only 11 of
+the 400 test images coincided). The images actually behind the committed results were recovered
+from `results/csv/04_gate_dev_real.csv` (150 dev) and `results/csv/05_real_ccpd.csv` (400 test) and
+frozen as file-name lists in `experiments/splits/ccpd_blur_{dev,test}.txt`; `ccpd_items` now reads
+them. Checks: both lists are disjoint and parse as CCPD names (new test
+`test_ccpd_split_manifests_are_frozen_and_disjoint`), the dev and test sets equal the committed
+ones, and 12 CCPD and 24 LPBlur test rows rerun on the new machine reproduce the committed numbers
+exactly. The OCR instrument check in experiment 05 now samples sharp CCPD-Base plates by file name
+too; on that sample it reads 100% of characters (the earlier, path-based sample gave 99.8%; the
+committed `05_real_plates.log` still shows the old figure).
+
+**Pre-filters on real plates (experiment 08, next step 1 of §9).** The mild Gaussian high-pass and
+the DoG were run in front of both estimators on the LPBlur and CCPD-Blur dev subsets, with the
+protocol of experiment 00; the two unfiltered controls reproduce experiment 00 exactly. On LPBlur
+they leave the multi-band estimator unchanged (−0.014 and −0.006, bootstrap intervals spanning 0);
+on CCPD they raise the ungated accuracy mostly by returning shorter kernels; behind the frozen gate
+they gain +0.02 on CCPD and lose up to 0.011 on LPBlur, where they let the first harmed images
+through. Not adopted. Details in `docs/DESIGN_DECISIONS.md` §3 and the report (Section on O3).
+
+**Line-hypothesis gate test (next step 2 of §9), prototype only.** Strips of the spectrum at
+increasing distance from the blur axis were each tested for the predicted cepstral dip at the same
+lag (a line kernel's transfer function is constant along the perpendicular frequency axis). On the
+dev sets it ranked "restoration helps" no better than the existing peak ratio (AUC LPBlur 0.72 vs.
+0.80, CCPD 0.59–0.70 vs. 0.69), and adding it to the frozen gate lowered the calibration score
+(mean net share 0.170 → 0.164 or lower). The prototype was not added to the library.
+
+**Documentation fix.** `DESIGN_DECISIONS.md` §3 said no null of a blur with L ≤ 9 falls inside the
+0.3-Nyquist band; the first null lies at 2/L of Nyquist, so this holds for L < 6.7, and up to L ≈ 9
+the null sits where the band's taper has almost removed it. Corrected with the measured synthetic
+success (0% at L = 5, 13% at L = 9, 75% at L = 13).
+
+**Köhler ground truth.** Scene 4's archive downloaded completely from the Wayback Machine; scenes 1,
+2 and 3 are still truncated (the host drops the connection), so PSNR still uses the scenes of the
+committed run. Kernel comparisons use all 48 images as before.
+
+Held-out results are unchanged: no frozen setting (estimator, gate thresholds, splits) was altered.

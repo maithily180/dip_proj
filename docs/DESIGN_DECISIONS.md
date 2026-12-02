@@ -77,7 +77,9 @@ full-band baseline returns implausibly long kernels on LPBlur, median 51 px). Re
 fixes both: a limit of 0.3 Nyquist raises LPBlur OCR from 0.28 to 0.64.
 
 A fixed limit of 0.3 Nyquist **destroys short blurs**, though: the first null of an L-pixel blur lies
-at 2/L of Nyquist, so for L ≤ 9 no null falls inside the band (synthetic dev success at L = 5: 0%).
+at 2/L of Nyquist, so for L < 6.7 no null falls inside the band at all, and up to L ≈ 9 the first null
+sits in the outer part of the band where the raised-cosine taper has almost removed it (weight ≈ 0.16
+at L = 9). Synthetic dev success with this limit: 0% at L = 5, 13% at L = 9, 75% at L = 13.
 The multi-band search runs the estimator at limits {1, 0.5, 0.3} and keeps the estimate whose dip is
 most *directional* (angular z-score): 87.6% synthetic success (−3.1 points against the full band) and
 0.515 on LPBlur (+0.235). Selecting the band by dip depth instead of directionality picked the full
@@ -94,6 +96,25 @@ linear motion. That is the gate's job, not the estimator's.
 Also tried and rejected: clipping the JPEG 8×8 block-grid lines in the spectrum (`notch_grid`; no
 gain on CCPD, slightly worse on LPBlur), angular detrending of the cepstrum map, Hann instead of Tukey
 windowing.
+
+**Mild linear pre-filters on real plates** (`experiments/08_prefilter_real_dev.py`, same dev images
+and protocol; the plain and multi-band controls reproduce experiment 0 exactly). The Gaussian
+high-pass and the DoG were the only operators that helped on the synthetic test sweep, so they were
+checked on the real dev sets too, in front of both estimators:
+
+| paired change in OCR accuracy (95% bootstrap) | LPBlur dev (n = 147) | CCPD-Blur dev (n = 150) |
+|---|---|---|
+| high-pass − plain grayscale | +0.018 [−0.009, +0.050] | +0.131 [+0.087, +0.180] |
+| DoG − plain grayscale | +0.022 [−0.007, +0.054] | +0.148 [+0.100, +0.198] |
+| multi-band + high-pass − multi-band | −0.014 [−0.048, +0.020] | +0.074 [+0.029, +0.121] |
+| multi-band + DoG − multi-band | −0.006 [−0.044, +0.036] | +0.104 [+0.059, +0.154] |
+
+On LPBlur, the real motion blur the estimator is meant for, neither filter changes the multi-band
+result. The CCPD gains come mostly from shorter kernels (median 8–14 px instead of 42 px for the
+plain estimator), so the restoration changes the image less; every variant stays far below the
+unrestored input (0.768). With the frozen gate the filters move the gated accuracy by +0.02 on
+CCPD and −0.004 to −0.011 on LPBlur, where they also let through the first harmed images
+(1.4% worse instead of 0%). Not adopted.
 
 ## 4. Richardson–Lucy settings
 

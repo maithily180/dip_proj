@@ -91,12 +91,13 @@ def instrument_check(n: int = 200) -> float:
     from textdeblur.ocr import PlateReader, rectify_plate
     from real_data import plate_region
     from textdeblur.data import imread
-    recs = {str(r.path): r for r in list_ccpd("ccpd_base")}
+    # keyed by file name, not by path, so the sample is the same on every machine
+    recs = {r.path.name: r for r in list_ccpd("ccpd_base")}
     reader = PlateReader()
     accs = []
-    for p in stable_subset(sorted(recs), n, "instrument"):
-        r = recs[p]
-        region, off = plate_region(imread(p), r.bbox)
+    for name in stable_subset(sorted(recs), n, "instrument"):
+        r = recs[name]
+        region, off = plate_region(imread(r.path), r.bbox)
         accs.append(char_accuracy(reader.read_plate(rectify_plate(region, r.corners, off)), r.alnum))
     return float(np.mean(accs))
 

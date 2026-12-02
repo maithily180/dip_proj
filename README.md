@@ -81,7 +81,7 @@ Python 3.10+ (developed on 3.12).
 python -m venv .venv
 . .venv/Scripts/activate          # Windows (Git Bash);  source .venv/bin/activate on Linux/macOS
 pip install -e ".[ocr,demo,dev]"
-pytest                            # 66 tests
+pytest                            # 67 tests
 ```
 
 ## Quick start
@@ -116,6 +116,9 @@ All datasets are public; none are redistributed here except the small CCPD-deriv
 
 Printed-text sources are rendered by `textdeblur.data.render_text_page` (deterministic).
 
+The CCPD-Blur development and test images are fixed by file name in `experiments/splits/`, so every
+machine evaluates the same plates (LPBlur and the synthetic splits are drawn by hashing file names).
+
 ## Reproducing the results
 
 ```bash
@@ -133,6 +136,7 @@ python experiments/run_all.py 02 05     # selected ones
 | `05_real_plates.py` | O5 | LPBlur and CCPD-Blur: OCR accuracy before/after, baseline vs. text-aware ± gate, Wiener |
 | `06_kohler.py` | O1 | Köhler benchmark: recorded vs. estimated kernels, benchmark PSNR |
 | `07_gallery.py` | D3 | worked example and qualitative galleries including gate refusals |
+| `08_prefilter_real_dev.py` | O3 (follow-up) | mild Gaussian high-pass / DoG pre-filters on the real-plate dev sets (dev data only) |
 
 Design choices were made on development splits; every reported number comes from disjoint test
 images. Random seeds are derived from the trial description, so reruns are identical.

@@ -10,7 +10,8 @@ Two public datasets are used:
 * **CCPD-Blur** (Xu et al., 2018) - real blurred plates in full street
   photographs.  The plate text is encoded in the file name; there is no sharp
   counterpart.  The plate region (bounding box plus margin) is restored and
-  then rectified with the annotated corners before recognition.
+  then rectified with the annotated corners before recognition.  Its
+  development and test images are listed in ``experiments/splits``.
 
 OCR is used purely as a read-out; it is never part of the restoration.
 """
@@ -24,10 +25,11 @@ from pathlib import Path
 import numpy as np
 
 from common import ROOT  # noqa: F401  (adds the repo to sys.path)
-from textdeblur.data import DATA, imread, list_ccpd, parse_ccpd_name, stable_subset
+from textdeblur.data import DATA, imread, parse_ccpd_name, stable_subset
 from textdeblur.ocr import PlateReader, rectify_plate
 
 LPBLUR = DATA / "lpblur" / "LPBlur"
+SPLITS = Path(__file__).resolve().parent / "splits"
 _reader = PlateReader()
 
 
@@ -49,20 +51,36 @@ def lpblur_items(n: int, split: str) -> list[RealItem]:
     return [RealItem("lpblur", f, str(LPBLUR / "blur" / f)) for f in chosen]
 
 
+@lru_cache(maxsize=None)
+def _ccpd_manifest(split: str) -> tuple[str, ...]:
+    """File names of the frozen CCPD-Blur ``dev`` (150) or ``test`` (400) split."""
+    text = (SPLITS / f"ccpd_blur_{split}.txt").read_text(encoding="utf-8")
+    return tuple(line.strip() for line in text.splitlines() if line.strip())
+
+
 def ccpd_items(n: int, split: str) -> list[RealItem]:
-    """Deterministic CCPD-Blur subset.  ``dev`` and ``test`` never overlap."""
-    paths = [str(r.path) for r in _ccpd_blur()]
-    dev = set(stable_subset(paths, 150, "dev"))
+    """CCPD-Blur subset.  ``dev`` and ``test`` never overlap.
+
+    The split is read from ``experiments/splits/ccpd_blur_{dev,test}.txt``.
+    It was first drawn by hashing the absolute path of every image, which
+    made the selection depend on where the repository was checked out; the
+    images actually used for the reported results are therefore frozen as
+    file-name lists, so every machine evaluates the same ones.
+    """
+    if split not in ("dev", "test"):
+        raise ValueError(f"unknown split '{split}'")
+    names = _ccpd_manifest(split)
+    if n > len(names):
+        raise ValueError(f"the frozen CCPD-Blur {split} split holds {len(names)} images, {n} requested")
     if split == "dev":
-        chosen = sorted(dev)[:n]
+        chosen = sorted(names)[:n]
     else:
-        chosen = stable_subset([p for p in paths if p not in dev], n, "test")
-    return [RealItem("ccpd", Path(p).name, p) for p in chosen]
-
-
-@lru_cache(maxsize=1)
-def _ccpd_blur():
-    return list_ccpd("ccpd_blur")
+        chosen = stable_subset(list(names), n, "test")
+    folder = DATA / "ccpd" / "ccpd_blur"
+    missing = [f for f in chosen if not (folder / f).exists()]
+    if missing:
+        raise FileNotFoundError(f"{len(missing)} CCPD-Blur images of the {split} split are not in {folder}")
+    return [RealItem("ccpd", f, str(folder / f)) for f in chosen]
 
 
 def plate_region(img: np.ndarray, bbox, mx: float = 0.25, my: float = 0.6):

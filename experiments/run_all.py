@@ -27,6 +27,7 @@ STEPS = [
     ("05", "05_real_plates.py"),
     ("06", "06_kohler.py"),
     ("07", "07_gallery.py"),
+    ("08", "08_prefilter_real_dev.py"),
 ]
 
 

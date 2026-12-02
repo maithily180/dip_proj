@@ -48,7 +48,14 @@ difference of Gaussians gains $+2.5$ points overall and $+15$ points on plates a
 failure pocket of Section~\ref{sec:sweep}. It flattens the strong low-frequency fall-off of the
 spectrum without amplifying the noise band. These two operators were not part of the
 development comparison on real plates (Section~\ref{sec:design}), so --- to avoid choosing on
-test data --- they were not adopted; testing them on real plates is the most direct follow-up.
+test data --- they were checked afterwards on the same real-plate development images
+(\texttt{08\_prefilter\_real\_dev.py}). On LPBlur they leave the multi-band estimator unchanged
+(paired change in OCR accuracy $-0.014$ for the high-pass and $-0.006$ for the DoG, 95\% bootstrap
+intervals $[-0.048, +0.020]$ and $[-0.044, +0.036]$). On CCPD-Blur they raise the ungated accuracy
+($+0.07$ to $+0.10$), mostly by returning shorter kernels that change the image less; every variant
+stays far below the unrestored input (0.768). Behind the frozen gate they gain $+0.02$ on CCPD and
+lose up to $0.011$ on LPBlur, where they let through the first harmed images (1.4\%). They were
+therefore not adopted.
 
 The final multi-band search costs 3.8 points here, all of it on short blurs ($L=5$: 44\% vs.\
 58\% on plates), where the first null lies outside the lower bands and the full-band candidate
