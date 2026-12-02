@@ -29,3 +29,7 @@ Code/docs/**/build*.txt
 # presentation build dependencies
 node_modules/
 Code/docs/presentation/script_build/
+# presentation: only the deck and PDFs are published
+Code/docs/presentation/*
+!Code/docs/presentation/*.pptx
+!Code/docs/presentation/*.pdf
