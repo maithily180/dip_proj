@@ -1,6 +1,6 @@
 # Execution Plan
 
-This plan turns the course proposal (`PROJ_PROP/main.tex`) into concrete, checkable work.
+This plan turns the course proposal (`subsidiary/PROJ_PROP/Seeing Through the Shake.pdf`) into concrete, checkable work.
 Each milestone maps to a proposal objective and ends with an exit criterion that is tested
 by a script in `experiments/`, so every number in the report can be regenerated.
 

@@ -71,7 +71,7 @@ one-straight-line model.
 | `demo/` | Streamlit app (blurred \| estimated PSF + confidence \| restored) and sample images |
 | `docs/` | execution plan, design decisions, report and slides |
 | `tests/` | unit and integration tests (`pytest`) |
-| `phase0_sanity_check/` | the phase-0 feasibility study that motivated the design |
+| `subsidiary/` | side material: the phase-0 feasibility study (`phase0_sanity_check/`), the project proposal (`PROJ_PROP/`), the master plan and the handover notes |
 
 ## Setup
 
@@ -148,7 +148,7 @@ images. Random seeds are derived from the trial description, so reruns are ident
 
 ## Documentation
 
-* [`HANDOVER.md`](HANDOVER.md) — detailed record of all implementation work, decisions and next steps
+* [`subsidiary/HANDOVER.md`](subsidiary/HANDOVER.md) — detailed record of all implementation work, decisions and next steps
 * [`docs/EXECUTION_PLAN.md`](docs/EXECUTION_PLAN.md) — requirements traced from the proposal, milestones
 * [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md) — what was tried, what was kept, and why
 * [`../Project_Report/project_report.pdf`](../Project_Report/project_report.pdf) — final project report (23 pages)
