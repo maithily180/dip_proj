@@ -1,7 +1,7 @@
 # Seeing Through the Shake
 
 **Text-aware PSF estimation for blind motion deblurring of license plates and low-texture text.**
-Digital Image Processing course project — Inesh Roy (2024112015), Maithily Gauravkumar Bhala (2024117011).
+Digital Image Processing course project — Inesh Roy (2024112015), Maithily Gauravkumar Bhala (2024117011), Shravan Kannan (2024117003).
 
 A fully classical, training-free pipeline: the blur angle and length are read off the image's own
 spectrum (Radon transform + cepstrum), a confidence gate decides whether that estimate is
