@@ -1,9 +1,9 @@
 """Explanatory figures for the project report (not experiment results).
 
-    python docs/project_report/make_figures.py
+    python Project_Report/make_figures.py   (from the repository root)
 
-Writes docs/project_report/figures/fig_blur_model.png and fig_band_limit.png.
-Needs the CCPD subset and LPBlur under data/ (see README, "Data").
+Writes Project_Report/figures/fig_blur_model.png and fig_band_limit.png.
+Needs the CCPD subset and LPBlur under Code/data/ (see README, "Data").
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy import ndimage
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1] / "Code"
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "experiments"))
 
