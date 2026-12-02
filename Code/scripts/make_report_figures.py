@@ -1,9 +1,9 @@
 """Explanatory figures for the project report (not experiment results).
 
-    python Project_Report/make_figures.py   (from the repository root)
+    python scripts/make_report_figures.py
 
-Writes Project_Report/figures/fig_blur_model.png and fig_band_limit.png.
-Needs the CCPD subset and LPBlur under Code/data/ (see README, "Data").
+Writes results/figures/fig_blur_model.png and fig_band_limit.png.
+Needs the CCPD subset and LPBlur under data/ (see README, "Data").
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy import ndimage
 
-ROOT = Path(__file__).resolve().parents[1] / "Code"
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "experiments"))
 
@@ -28,7 +28,7 @@ from textdeblur.estimate import TEXT_AWARE, estimate_blur  # noqa: E402
 from textdeblur.psf import motion_psf  # noqa: E402
 from textdeblur.spectrum import log_spectrum  # noqa: E402
 
-OUT = Path(__file__).resolve().parent / "figures"
+OUT = ROOT / "results" / "figures"
 OUT.mkdir(exist_ok=True)
 plt.rcParams.update({"font.size": 9, "savefig.dpi": 170, "savefig.bbox": "tight",
                      "axes.spines.top": False, "axes.spines.right": False})
