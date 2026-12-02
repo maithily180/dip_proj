@@ -8,6 +8,7 @@ const W = 13.333, H = 7.5, ML = 0.9, MR = 0.6, CW = W - ML - MR;
 const C = { paper: "F2EFE8", ink: "141414", sec: "5C5A55", acc: "E9B90F", brick: "B23A2E", rule: "CFCAC0", grey: "8A867E", mute: "9A968E" };
 const F = { head: "Georgia", body: "Bahnschrift Light", semi: "Bahnschrift SemiLight", lab: "Bahnschrift SemiBold Condensed", mono: "Consolas" };
 const TOTAL = 19;
+const SCRIPT = require("./script.json");   // spoken script, also the speaker notes
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE";
@@ -29,6 +30,8 @@ let n = 0;
 function newSlide(dark = false) {
   n += 1;
   const s = pres.addSlide({ masterName: dark ? "INK" : "PAPER" });
+  const [who, say] = SCRIPT[n - 1];
+  s.addNotes("[" + who + "] " + say);
   const num = String(n).padStart(2, "0") + " / " + String(TOTAL).padStart(2, "0");
   s.addText(num, { x: W - MR - 2, y: 7.0, w: 2, h: 0.3, align: "right", fontFace: F.lab, fontSize: 10, color: dark ? C.mute : C.sec, charSpacing: 3, margin: 0, isTextBox: true });
   return s;
@@ -84,7 +87,6 @@ const chartBase = (o = {}) => ({
     { text: "DIGITAL IMAGE PROCESSING, COURSE PROJECT", options: { color: C.acc } },
   ], { x: 7.6, y: 5.32, w: 5.15, h: 1.3, fontFace: F.lab, fontSize: 12, color: C.paper, charSpacing: 3, margin: 0, align: "right", valign: "top", lineSpacingMultiple: 1.25, isTextBox: true });
   topFooter(s, C.mute);
-  s.addNotes("[Inesh] Hi everyone. That photo behind the title is a real frame from the CCPD dataset, and you can probably tell the plate is there but you can't read it. That's the whole problem we worked on. Motion blur on license plates. We're Inesh, Maithily and Shravan. I'll set up the problem and the method, Maithily takes the part where our plan went wrong and what we did instead, and Shravan covers the real-world results and where it still fails. Everything we show is classical image processing. No neural network anywhere in the pipeline.");
 }
 
 // ================================================================== 2 hook (b)
@@ -103,7 +105,6 @@ const chartBase = (o = {}) => ({
     label(s, "PLATE SAYS", 9.8, y + 0.82, 2.6, { color: C.grey });
     mono(s, truth, 9.8, y + 1.06, 3, 0.3, { size: 13, color: C.sec });
   });
-  s.addNotes("[Inesh] So here's the number that started this. We took an off-the-shelf OCR, the kind you'd actually use, and pointed it at 397 real motion-blurred plates from the LPBlur dataset. It gets 17.6 percent of the characters right. Whole plates, 3.3 percent. On the right are three of them. The first one it reads as ES, the second just S. The third is almost there, AY730R, but one wrong character means the wrong car. Keep the third plate in mind, it comes back later. Our goal was to undo the blur before the OCR ever sees it.");
 }
 
 // ================================================================== 3 blur model (c)
@@ -125,7 +126,6 @@ const chartBase = (o = {}) => ({
   });
   label(s, "No training data, no network", xl, 5.55, 3.5, { color: C.ink, size: 12 });
   body(s, "Both unknowns are already written into the image's own spectrum.", xl, 5.9, W - MR - xl, 0.8, { size: 16, color: C.sec });
-  s.addNotes("[Inesh] The model is simple. A motion-blurred image is the sharp image convolved with a short straight line, the PSF. That line has two unknowns, its angle theta and its length L. Look at the third column. In the frequency domain the line becomes a sinc, which has these dark stripes, the zeros. The stripes run across the motion, so their direction tells you theta. The gap between them is one over L, so in the bottom row, the 25 pixel blur, they're packed tight. The last column is the actual blurred plate's spectrum, and you can see the same stripes in it. No training, we just read them off.");
 }
 
 // ================================================================== 4 pipeline (e)
@@ -155,7 +155,6 @@ const chartBase = (o = {}) => ({
   label(s, "refuse", xm + bw / 2 - 0.05, y2 + bh + 0.12, 1, { color: C.brick, size: 10 });
   box(s, "return b unchanged\nand say why", xm - 0.35, y3, bw + 0.35, 0.95, { line: C.brick, color: C.brick, pt: 1.5 });
   body(s, "OCR only measures the output. It never touches the pipeline.", ML, 5.75, 6.2, 0.7, { size: 16, color: C.sec });
-  s.addNotes("[Inesh] Here's the pipeline left to right. We take the log of the image's spectrum. The Radon transform integrates it along every direction, and the direction where the projection wiggles the most is the blur angle. Then a 1-D FFT of each projection gives us a cepstrum, and the deepest negative dip in that angle by lag map gives us theta and L at once. Now the important part. The gate. If the estimate looks trustworthy, follow the yellow path, Richardson-Lucy with 30 iterations. If not, the brick branch. We hand back the input untouched and say why. A wrong PSF makes a plate worse, so refusing is a real option.");
 }
 
 // ================================================================== 5 proposed stage (b + chart)
@@ -172,7 +171,6 @@ const chartBase = (o = {}) => ({
     { name: "rest", labels: cats, values: vals.map((v, i) => (hl[i] ? 0 : v)) },
     { name: "proposed", labels: cats, values: vals.map((v, i) => (hl[i] ? v : 0)) },
   ], { x: 5.35, y: 1.45, w: 7.4, h: 5.3, barDir: "bar", catAxisOrientation: "maxMin", chartColors: [C.grey, C.brick], valAxisMaxVal: 100, valAxisMinVal: 0, ...chartBase({ cat: 13, dl: 13, gap: 35 }) });
-  s.addNotes("[Inesh] And this is where our proposal fell over. We'd planned a text-aware pre-processing stage, local contrast normalisation plus a Laplacian to sharpen the strokes before estimating. We tested it with eight other operators on the same sweep. The proposed one, the brick bar, drops success from 89.7 to 46.5 percent. Basically half. Anything with a strong derivative is down at the bottom with it. Contrast tricks like CLAHE and LCN barely move anything. Only the mild high-pass filters at the top help a bit, and Maithily will tell you why they didn't make it onto real plates.");
 }
 
 // ================================================================== 6 why (c)
@@ -197,7 +195,6 @@ const chartBase = (o = {}) => ({
     { text: "0.64", options: { highlight: C.acc } },
     { text: "." },
   ], { x: ML, y: 5.45, w: 8.6, h: 1.0, fontFace: F.semi, fontSize: 18, color: C.ink, margin: 0, valign: "top", isTextBox: true });
-  s.addNotes("[Maithily] So why did sharpening hurt? Look at the middle panel. That's a real LPBlur plate's spectrum. Real plate crops are small, upscaled and JPEG compressed, so past some radius there's nothing but noise and compression junk. No stripes. Sharpening boosts exactly that part. On real plates the full-band estimator was returning silly kernels, median 51 pixels. When we cut the band at 0.3 of Nyquist, dev OCR went from 0.28 to 0.64. But there's a catch, right panel. The first null of an L pixel blur sits at 2 over L of Nyquist, so short blurs fall outside a narrow band. At L equals 5 synthetic success hit zero.");
 }
 
 // ================================================================== 7 fix (h)
@@ -217,7 +214,6 @@ const chartBase = (o = {}) => ({
   label(s, "Synthetic estimation success, 90.7% → 87.6%", xr, 4.5, 5.6);
   mono(s, "cutoff = (1.0, 0.5, 0.3)   # keep max angular_z", xr, 5.3, 5.8, 0.4, { size: 14, color: C.sec });
   body(s, "Long blurs win in the low band, short blurs still win in the full band.", xr, 5.85, 5.6, 0.8, { size: 16 });
-  s.addNotes("[Maithily] The fix is to stop picking one band. We run the estimator three times, with the spectrum cut at 1, 0.5 and 0.3 of Nyquist, those are the three circles. Then we keep whichever answer has the most directional dip, meaning it's deep in one direction and not in the others. Long blurs win in the small yellow band, short blurs still win in the full one. On LPBlur dev plates that takes OCR from 0.28 to 0.515. On synthetic data it costs 3.1 points, all of it on very short blurs. That's the real text-aware stage. Not sharpening. Choosing the band.");
 }
 
 // ================================================================== 8 gate (signals + figure)
@@ -244,7 +240,6 @@ const chartBase = (o = {}) => ({
   label(s, "LPBlur test plates: OCR change if we restored", 7.35, 1.5 + h + 0.1, 5.6);
   label(s, "Blue, accepted:\nalmost all gains", 8.3, 2.95, 1.6, { color: C.ink, size: 10, h: 0.45 });
   s.addShape(pres.shapes.LINE, { x: 9.55, y: 3.3, w: 1.5, h: 1.05, line: { color: C.ink, width: 0.75, endArrowType: "oval" } });
-  s.addNotes("[Maithily] Now the gate. Three signals, all computed from the map we already have. Dip depth, how far the winning dip sticks out. Directional contrast, which catches defocus, because defocus is deep in every direction while a real line is deep in one. And split halves, we rerun the estimate on the left, right, top and bottom halves and count how many agree. The frozen gate uses depth and halves, the strict one adds contrast. We picked thresholds on dev data only. On the right, blue is what the gate accepted on real test plates, nearly all to the right of zero. Grey is what it refused.");
 }
 
 // ================================================================== 9 by class (native chart)
@@ -261,7 +256,6 @@ const chartBase = (o = {}) => ({
   body(s, "The same Kodak photos lose 12.3 points when cut to plate size. Content isn't what breaks the estimator.", 8.9, 2.0, 3.8, 2.0, { size: 18 });
   label(s, "8 angles × 5 lengths × 4 noise levels", 8.9, 4.4, 3.8);
   label(s, "Success: angle within 5°, length within 2 px", 8.9, 4.75, 3.8);
-  s.addNotes("[Maithily] We expected text to be the hard case, that was literally the hypothesis in our proposal. It isn't. In a plate-sized window, printed text is the easiest input, 98.9 percent, the yellow bar. High-contrast strokes make really clean stripes. What hurts is the window size. Same Kodak photos, 93 percent at full frame, 80.7 cropped down to plate size. Fewer pixels carry the stripe pattern. Plates land in the middle because the crop also has bumper and background in it. So the gap we were chasing is a small-region gap, not a text gap.");
 }
 
 // ================================================================== 10 heatmap (image band + caption band)
@@ -279,7 +273,6 @@ const chartBase = (o = {}) => ({
     { text: "17%", options: { color: C.acc } },
     { text: ". From L = 13 px up, plates stay above 94% at every noise level." },
   ], { x: ML, y: 5.7, w: CW, h: 1.0, fontFace: F.semi, fontSize: 18, color: C.paper, margin: 0, valign: "middle", isTextBox: true });
-  s.addNotes("[Maithily] This is the same sweep broken down by blur length, the rows, and noise, the columns. Green is good. The red corner in every panel is the top right, a five pixel blur with the most noise. For plates, the box I've marked, that's 17 percent. A five pixel blur puts its first null way out at 0.4 of Nyquist, exactly where the noise lives. From 13 pixels up, plates are fine at every noise level. Also compare the first two panels, same photos, full frame versus cropped. The cropped one is much redder. That's the region size effect again.");
 }
 
 // ================================================================== 11 main table (d)
@@ -305,7 +298,6 @@ const chartBase = (o = {}) => ({
   [2, 3].forEach((ri) => s.addShape(pres.shapes.RECTANGLE, { x: ML, y: ty + 0.55 + ri * rh + 0.12, w: 0.11, h: rh - 0.24, fill: { color: C.acc }, line: { color: C.acc, width: 0 } }));
   body(s, "The gate gives back some of that gain to cut plates made worse from 9.8% to 0.8%.", ML + 0.25, 5.5, 8.5, 0.8, { size: 18 });
   label(s, "LPBlur, 397 held-out test pairs, RL 30 iterations", ML + 0.25, 6.35, 8);
-  s.addNotes("[Maithily] The main result, on 397 real motion-blurred plates we never touched during development. Blurred input, 0.176. The classical recipe barely helps, 0.241, and it makes 19 percent of plates worse. Our multi-band estimator, same deconvolution, gets 0.497, almost three times the input, and a quarter of plates read exactly. Then the gate. It refuses the risky ones, so accuracy drops to 0.407, but only 0.8 percent of plates get worse, and it has the best PSNR and SSIM in the table. So the two yellow rows are a trade. More reads, or almost no damage.");
 }
 
 // ================================================================== 12 two charts
@@ -325,7 +317,6 @@ const chartBase = (o = {}) => ({
   s.addChart(pres.charts.BAR, [{ name: "worse", labels: c2, values: v2 }],
     { x: 7.2, y: 1.85, w: 5.4, h: 4.4, barDir: "col", chartColors: [C.brick], valAxisMaxVal: 22, valAxisMinVal: 0, ...chartBase({ cat: 13, dl: 15, gap: 60 }), barGrouping: "clustered", dataLabelPosition: "outEnd", dataLabelColor: C.ink, dataLabelFormatCode: "0.0" });
   body(s, "It also has the best PSNR and SSIM of any system, 21.95 dB and 0.682.", ML, 6.35, 9, 0.5, { size: 16, color: C.sec });
-  s.addNotes("[Maithily] Same numbers as charts, because this is the trade-off we want you to remember. Left, OCR accuracy. Multi-band without the gate is the tallest, the yellow bar. With the gate we lose about 0.09 of that. Right, the share of plates we made worse, in brick. The classical baseline damages one plate in five. Multi-band, one in ten. With the gate it's 0.8 percent, so three plates out of 397. If you're running this on a traffic camera, that right chart is the one that matters, because a confidently wrong plate is worse than a blurry one.");
 }
 
 // ================================================================== 13 split (f)
@@ -345,7 +336,6 @@ const chartBase = (o = {}) => ({
   const wb = 2.6;
   img(s, "split_baseline.png", ML, 5.4, wb, (wb * 450) / 1050);
   mono(s, 'ocr  "1721"', ML + wb + 0.25, 5.65, 2.6, 0.4, { size: 16, color: C.brick });
-  s.addNotes("[Shravan] Remember the third plate from the start, the one OCR read as AY730R. Here it is from the test set. Left is the input, right is our pipeline with the gate. The estimate is a 34.6 pixel blur at 167 degrees, three of the four halves agreed, so the gate let it through, and OCR now reads UY730R, which is correct. Bottom left is the classical baseline on the same plate. Its full-band estimate is wrong, and you can see the ringing it adds. OCR reads 1721. So the same deconvolution, just a different PSF, and you go from wrong to right.");
 }
 
 // ================================================================== 14 gallery
@@ -362,7 +352,6 @@ const chartBase = (o = {}) => ({
   label(s, "Refused, saved", x - 2.55, rowY(4) - 0.15, 1.25, { color: C.ink, size: 10 });
   hline(s, x - 1.25, rowY(6), 1.25, C.brick);
   label(s, "Failure we let through", x - 2.8, rowY(6) - 0.15, 1.5, { color: C.brick, size: 10, h: 0.4 });
-  s.addNotes("[Shravan] More plates. We didn't hand-pick these. A script chose them from the test results: the two biggest gains, two typical ones, the worst and best refusal, and our worst accepted case. Columns go input, baseline, ours with the gate, and the sharp photo. The fifth row is a refusal that saved the plate, the baseline turns it into noise and the gate just leaves it alone. Row six is a refusal that cost us, a very dark plate where restoring would have helped. And the last row, in brick, is a failure the gate let through. We show it because it happens.");
 }
 
 // ================================================================== 15 CCPD (chart)
@@ -379,7 +368,6 @@ const chartBase = (o = {}) => ({
   label(s, "OCR character accuracy, 400 test images", 9.15, 1.6, 3.6, { h: 0.5 });
   body(s, "Most of this blur is defocus or uneven shake, not one line. The gate refuses 82% of images and wins back most of the loss.", 9.15, 2.3, 3.6, 2.4, { size: 17 });
   body(s, "It does not beat leaving them alone.", 9.15, 4.55, 3.6, 0.8, { size: 17, color: C.brick });
-  s.addNotes("[Shravan] Now where it breaks. CCPD-Blur is a big dataset of blurry plates from street photos, but most of that blur isn't motion along a line. It's defocus, or shake that changes across the image. If you do nothing, OCR gets 0.759. If you deblur everything with a line kernel, the brick bars, it falls to around 0.2. Big damage. The gate notices most of these aren't line blur and refuses 82 percent, which gets us back to 0.684, or 0.726 with the strict setting. But to be straight with you, it still doesn't beat doing nothing on this set.");
 }
 
 // ================================================================== 16 Kohler
@@ -396,7 +384,6 @@ const chartBase = (o = {}) => ({
     label(s, t, x, 5.35, 3.5, { h: 0.5 });
   });
   body(s, "Even the best line loses 1 dB on the Köhler benchmark. That marks the limit of a one-line model.", ML, 6.0, 10.5, 0.7, { size: 16, color: C.sec });
-  s.addNotes("[Shravan] Last failure case, the Köhler benchmark. These are real hand-shake recordings replayed on a robot, so we know the true kernels. Top row is the recorded shake, and they're hooks and curves, not lines. Bottom row is what our estimator returns. The numbers say it clearly. Blurred input is 24.4 dB. If you take the true kernel and fit the best possible straight line to it, you get 23.4, so it's worse than doing nothing. The real kernel gets 29.2. So it's not our estimator failing here, it's the one-line model itself. And our gate doesn't catch this yet.");
 }
 
 // ================================================================== 17 novelty (highlighted)
@@ -419,7 +406,6 @@ const chartBase = (o = {}) => ({
     y += 2.08;
   });
   topFooter(s, C.ink, false);
-  s.addNotes("[Shravan] So what's actually new here. Classical blind deblurring always outputs something, it estimates a kernel and deconvolves. We changed two things and tested it properly. First, the estimator picks its frequency band per image, by how directional the dip is. That's the opposite of the edge-enhancement idea everyone tries first, and it doubles OCR over the classical baseline on real plates. Second, a gate that's built from the physics, a line blur is directional and the same everywhere, so it can say no without any training. Third, the evaluation splits text content from region size, and every reported number is from held-out data.");
 }
 
 // ================================================================== 18 quote (g)
@@ -427,7 +413,6 @@ const chartBase = (o = {}) => ({
   const s = newSlide();
   label(s, "What we'd tell the next group", ML, 1.6, 6);
   s.addText("Choose the frequency band before you sharpen anything, and give your pipeline permission to say no.", { x: ML, y: 2.2, w: 10.8, h: 3.0, fontFace: F.head, fontSize: 40, color: C.ink, margin: 0, valign: "top", lineSpacingMultiple: 1.08, isTextBox: true });
-  s.addNotes("[Shravan] If another group picks this up, this is what we'd tell them. Look at the spectrum before you reach for a sharpening filter, because on real, compressed images the useful information sits in the low band. And build the refusal in from the start. A pipeline that's allowed to hand back the input is one you can actually run on real data. The third thing isn't on the slide but it saved us twice. Make every decision on development data and only look at test numbers at the end. It's how we caught our own wrong assumption about the Radon angle.");
 }
 
 // ================================================================== 19 close (dark)
@@ -441,7 +426,6 @@ const chartBase = (o = {}) => ({
   body(s, "67 unit tests and a Streamlit demo. Settings chosen on dev splits, every number from held-out test images.", ML, 3.6, 4.2, 1.6, { size: 16, color: C.rule });
   s.addText("QUESTIONS", { x: ML, y: 5.6, w: 6, h: 0.6, fontFace: F.lab, fontSize: 24, color: C.paper, charSpacing: 6, margin: 0, isTextBox: true });
   label(s, "Worked example: L = 15 px, 30°, noise 0.01, estimate within 0.2° and 0.1 px", W - MR - w, 1.0 + h + 0.25, w, { color: C.mute });
-  s.addNotes("[Shravan] That's it from us. On the right is one worked example end to end, the plate, its spectrum, the angle by lag map with the dip circled, and the restored plate. The estimate is within a fifth of a degree and a tenth of a pixel. All of the code is on GitHub at that address. There are 67 unit tests, a notebook that runs on real plates, and a Streamlit demo where you can blur your own image and watch the gate decide. Every number in this talk comes from one script, run on held-out test data. Happy to take questions.");
 }
 
 pres.writeFile({ fileName: path.join(__dirname, "seeing_through_the_shake.pptx") }).then((f) => console.log("wrote", f));
