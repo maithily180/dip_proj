@@ -25,3 +25,6 @@ Code/docs/**/build*.txt
 # LaTeX sources are kept locally; the submission ships the PDFs
 *.tex
 *.bib
+
+# presentation build dependencies
+node_modules/
