@@ -186,3 +186,15 @@ def test_text_page_and_subset_are_deterministic():
     names = [f"f{i}" for i in range(50)]
     assert stable_subset(names, 7) == stable_subset(names[::-1], 7)
     assert to_gray(np.ones((4, 4, 3))).shape == (4, 4)
+
+
+def test_ccpd_split_manifests_are_frozen_and_disjoint():
+    from pathlib import Path
+    splits = Path(__file__).resolve().parent.parent / "experiments" / "splits"
+    dev = (splits / "ccpd_blur_dev.txt").read_text(encoding="utf-8").split()
+    test = (splits / "ccpd_blur_test.txt").read_text(encoding="utf-8").split()
+    assert (len(dev), len(test)) == (150, 400)
+    assert len(set(dev)) == 150 and len(set(test)) == 400
+    assert not set(dev) & set(test)                         # no development image is ever tested on
+    for name in dev + test:
+        assert len(parse_ccpd_name(name).alnum) == 6       # every entry is a valid CCPD file name

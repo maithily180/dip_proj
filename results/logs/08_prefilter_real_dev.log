@@ -1,0 +1,50 @@
+34 images already done, 266 to go
+batch at 0: MemoryError, retry 1
+
+== ccpd dev subset: OCR character accuracy, RL-30 with each variant's estimate ==
+                      n  before  after  improved_pct  worse_pct  median_length
+variant                                                                       
+gray                150   0.768  0.256         2.000     85.333         41.982
+highpass            150   0.768  0.387         4.000     74.000         14.084
+dog                 150   0.768  0.403         4.000     73.333          8.145
+multiband           150   0.768  0.214         2.667     86.667         48.043
+multiband+highpass  150   0.768  0.289         4.000     80.000         40.047
+multiband+dog       150   0.768  0.319         4.000     78.667         34.237
+
+== ccpd: paired change in accuracy against the unfiltered estimator (95% bootstrap interval) ==
+  highpass            - gray     : +0.131  [+0.087, +0.180]
+  dog                 - gray     : +0.148  [+0.100, +0.198]
+  multiband+highpass  - multiband: +0.074  [+0.029, +0.121]
+  multiband+dog       - multiband: +0.104  [+0.059, +0.154]
+
+== ccpd: with the frozen gate (refused -> input kept) ==
+  multiband           accuracy 0.682  accepted 20%  worse 16.0%
+  multiband+highpass  accuracy 0.700  accepted 21%  worse 15.3%
+  multiband+dog       accuracy 0.703  accepted 21%  worse 14.7%
+
+== lpblur dev subset: OCR character accuracy, RL-30 with each variant's estimate ==
+                      n  before  after  improved_pct  worse_pct  median_length
+variant                                                                       
+gray                147   0.234  0.280        37.415     24.490         51.362
+highpass            147   0.234  0.298        39.456     20.408         45.010
+dog                 147   0.234  0.302        40.136     20.408         45.469
+multiband           147   0.234  0.515        65.986     12.925         45.081
+multiband+highpass  147   0.234  0.501        65.306     13.605         45.338
+multiband+dog       147   0.234  0.509        64.626     12.925         45.186
+
+== lpblur: paired change in accuracy against the unfiltered estimator (95% bootstrap interval) ==
+  highpass            - gray     : +0.018  [-0.009, +0.050]
+  dog                 - gray     : +0.022  [-0.007, +0.054]
+  multiband+highpass  - multiband: -0.014  [-0.048, +0.020]
+  multiband+dog       - multiband: -0.006  [-0.044, +0.036]
+
+== lpblur: with the frozen gate (refused -> input kept) ==
+  multiband           accuracy 0.437  accepted 39%  worse 0.0%
+  multiband+highpass  accuracy 0.426  accepted 38%  worse 1.4%
+  multiband+dog       accuracy 0.433  accepted 39%  worse 1.4%
+
+== Controls against experiment 0 (same images, same code path) ==
+  gray      n=297  missing in experiment 0: 0  max |difference| in accuracy: 0
+  multiband n=297  missing in experiment 0: 0  max |difference| in accuracy: 0
+
+wrote results/csv/08_prefilter_dev_real.csv
